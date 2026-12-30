@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Employee Onboarding Assistant</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--pale:#eff6ff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--green:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:var(--ink);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{background:linear-gradient(120deg,#172554,#2563eb);color:white;padding:26px max(5vw,22px);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+header h1{font-size:clamp(22px,3vw,30px);margin:0}header p{margin:5px 0 0;color:#dbeafe}.badge{background:#ffffff20;border:1px solid #ffffff55;padding:8px 13px;border-radius:30px;font-size:13px}
+main{max-width:1200px;margin:26px auto;padding:0 20px}.welcome{background:white;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:20px;box-shadow:0 5px 20px #0f172a08}
+.welcome h2{margin:0 0 5px;font-size:21px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #0f172a08;min-width:0}
+.card h3{margin:0 0 14px;font-size:18px}.chatbox{height:340px;overflow:auto;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px}
+.msg{max-width:88%;padding:10px 13px;border-radius:13px;margin:8px 0;white-space:pre-wrap}.bot{background:#eaf1ff;border:1px solid #dbeafe}.user{background:#2563eb;color:white;margin-left:auto}
+.chatform{display:flex;gap:8px;margin-top:10px}.chatform input{flex:1;min-width:0;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 15px;font:600 14px inherit;cursor:pointer}button:hover{filter:brightness(.94)}button.secondary{background:#eaf1ff;color:#1d4ed8}button:focus,input:focus{outline:3px solid #93c5fd;outline-offset:1px}
+.quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.quick button{font-size:12px;padding:7px 10px}
+.progress-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.percent{font-size:25px;font-weight:750;color:var(--blue)}.track{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:8px 0 17px}.fill{height:100%;background:var(--green);width:0;transition:width .25s}
+.checklist{list-style:none;padding:0;margin:0}.checklist li{padding:10px 0;border-bottom:1px solid #f1f5f9;display:flex;gap:10px;align-items:flex-start}.checklist input{margin-top:5px;accent-color:var(--green);width:17px;height:17px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.tab{background:#f1f5f9;color:#334155}.tab.active{background:#dbeafe;color:#1d4ed8}.panel{display:none}.panel.active{display:block}.day{padding:12px 0;border-bottom:1px solid #eef2f7}.day strong{color:#1d4ed8}.day ul{margin:5px 0 0;padding-left:20px}.faq-item{border-bottom:1px solid #eef2f7;padding:10px 0}.faq-item summary{font-weight:650;cursor:pointer}.faq-item p{margin:7px 0;color:var(--muted)}
+.training li{margin:9px 0}.note{font-size:12px;color:var(--muted);margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.chatbox{height:300px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>👋 AI Employee Onboarding Assistant</h1><p>Your guide to a smooth first week and beyond</p></div>
+ <span class="badge">HR • Onboarding • Training</span>
+</header>
+<main>
+ <section class="welcome">
+  <h2>Welcome aboard!</h2>
+  <p class="muted">I can help you find onboarding information, prepare documents, explore training modules, view your first-week schedule, and track your progress.</p>
+ </section>
+ <div class="grid">
+  <section class="card">
+   <h3>💬 Onboarding Chat</h3>
+   <div id="chatbox" class="chatbox" aria-live="polite">
+    <div class="msg bot">Hello! Welcome to the company. I'm your onboarding assistant. Ask me about documents, training, your schedule, benefits, IT setup, policies, or your progress.</div>
+   </div>
+   <form class="chatform" id="chatform"><input id="message" placeholder="Type your question..." autocomplete="off" aria-label="Your question"><button>Send</button></form>
+   <div class="quick">
+    <button class="secondary" data-q="What documents do I need?">Documents</button>
+    <button class="secondary" data-q="Tell me about training">Training</button>
+    <button class="secondary" data-q="Show my schedule">Schedule</button>
+    <button class="secondary" data-q="Show my progress">My progress</button>
+    <button class="secondary" data-q="How do I set up my email?">IT setup</button>
+   </div>
+  </section>
+  <section class="card">
+   <div class="progress-top"><h3>📊 Onboarding Progress</h3><span class="percent" id="percent">0%</span></div>
+   <div class="track"><div class="fill" id="fill"></div></div>
+   <p class="muted" id="count">0 of 6 tasks completed</p>
+   <ul class="checklist" id="checklist"></ul>
+   <button class="secondary" id="reset" style="margin-top:12px">Reset checklist</button>
+  </section>
+ </div>
+ <section class="card" style="margin-top:20px">
+  <h3>📚 Onboarding Resources</h3>
+  <div class="tabs">
+   <button class="tab active" data-tab="schedule">First-week schedule</button>
+   <button class="tab" data-tab="training">Training modules</button>
+   <button class="tab" data-tab="faq">FAQs</button>
+   <button class="tab" data-tab="contacts">Support contacts</button>
+  </div>
+  <div id="schedule" class="panel active">
+   <div class="day"><strong>Day 1 — Welcome & Orientation</strong><ul><li>Welcome meeting with HR</li><li>Office tour and company culture introduction</li><li>Collect welcome kit</li></ul></div>
+   <div class="day"><strong>Day 2 — Documentation & Setup</strong><ul><li>Submit required documents</li><li>Collect laptop and ID card</li><li>Set up email accounts and VPN access</li></ul></div>
+   <div class="day"><strong>Day 3 — Team Introduction</strong><ul><li>Meet your manager and team</li><li>Understand team structure</li><li>Join communication channels</li></ul></div>
+   <div class="day"><strong>Day 4 — Training Modules</strong><ul><li>Complete company orientation</li><li>Review code of conduct</li><li>Learn tools, technologies, and compliance</li></ul></div>
+   <div class="day"><strong>Day 5 — Project Kickoff</strong><ul><li>Attend project overview</li><li>Understand your role</li><li>Set up development environment and receive first task</li></ul></div>
+  </div>
+  <div id="training" class="panel training"><ol><li><strong>Company Orientation</strong> — Learn about the company, its mission, and culture.</li><li><strong>Code of Conduct</strong> — Review workplace expectations and policies.</li><li><strong>Tools and Technologies</strong> — Get familiar with the tools used by your team.</li><li><strong>Team Introduction</strong> — Understand team roles and communication channels.</li><li><strong>Project Overview</strong> — Learn about your project and initial responsibilities.</li></ol></div>
+  <div id="faq" class="panel">
+   <details class="faq-item"><summary>What are the work hours?</summary><p>9 AM to 6 PM, Monday to Friday.</p></details>
+   <details class="faq-item"><summary>How do I apply for leave?</summary><p>Use the HR portal or email your manager.</p></details>
+   <details class="faq-item"><summary>Where is the office located?</summary><p>Tech Park, OMR, Chennai.</p></details>
+   <details class="faq-item"><summary>What is the dress code?</summary><p>Business casual on weekdays.</p></details>
+   <details class="faq-item"><summary>How do I get my ID card?</summary><p>Visit the HR department on Day 2.</p></details>
+   <details class="faq-item"><summary>What is the leave policy?</summary><p>20 days annual leave plus 10 sick leaves.</p></details>
+  </div>
+  <div id="contacts" class="panel"><p><strong>HR:</strong> hr@company.com</p><p><strong>IT Support:</strong> it@company.com</p><p><strong>Manager:</strong> your_manager@company.com</p><p class="muted">These are sample contact details. Replace them with your organization's verified contacts before deployment.</p></div>
+  <p class="note">Demo interface: checklist progress is saved in this browser using local storage. Sample policies and contact details should be verified by HR before real-world use.</p>
+ </section>
+</main>
+<footer>AI Employee Onboarding Assistant • Demo web interface</footer>
+<script>
+const tasks=['Complete joining formalities','Submit documents','Collect laptop and ID','Set up email and accounts','Complete training modules','Meet your team'];
+let done=JSON.parse(localStorage.getItem('onboardingTasks')||'[]');
+const list=document.getElementById('checklist');
+function renderTasks(){
+ list.innerHTML='';
+ tasks.forEach((task,i)=>{const li=document.createElement('li');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[i];cb.setAttribute('aria-label','Mark '+task+' complete');cb.addEventListener('change',()=>{done[i]=cb.checked;save()});const label=document.createElement('label');label.textContent=task;li.append(cb,label);list.append(li)});
+ const n=done.filter(Boolean).length,p=Math.round(n/tasks.length*100);
+ document.getElementById('percent').textContent=p+'%';document.getElementById('fill').style.width=p+'%';document.getElementById('count').textContent=`${n} of ${tasks.length} tasks completed`;
+}
+function save(){localStorage.setItem('onboardingTasks',JSON.stringify(done));renderTasks()}
+renderTasks();
+document.getElementById('reset').addEventListener('click',()=>{done=[];save()});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab))}));
+const answers=[
+ {keys:['hello','hi','hey','good morning','good afternoon'],text:"Welcome to the company! I'm your onboarding assistant. How can I help you today?"},
+ {keys:['document','paperwork','form','id proof','verification'],text:"Your sample document checklist:\n1. ID proof (Aadhaar/PAN)\n2. Educational certificates\n3. Previous experience letters\n4. Bank account details\n5. Passport-size photos\n\nPlease confirm the exact requirements with HR."},
+ {keys:['training','learn','course','module'],text:"Your training modules include:\n1. Company Orientation\n2. Code of Conduct\n3. Tools and Technologies\n4. Team Introduction\n5. Project Overview."},
+ {keys:['schedule','timing','time','when','first day'],text:"Your first week:\nDay 1: Welcome & Orientation\nDay 2: Documentation & Setup\nDay 3: Team Introduction\nDay 4: Training Modules\nDay 5: Project Kickoff."},
+ {keys:['benefit','insurance','leave','holiday','salary'],text:"The sample benefits information lists health insurance, paid time off, provident fund, performance bonus, and professional development. Confirm eligibility and current terms with HR."},
+ {keys:['laptop','email','access','account','password','vpn'],text:"IT setup guide:\n1. Collect your laptop from IT\n2. Set up company email\n3. Configure VPN access\n4. Join approved team communication channels\n5. Set up your development environment."},
+ {keys:['policy','rule','code of conduct','dress code','work hour'],text:"Sample policy information: work hours 9 AM–6 PM, business-casual dress, annual leave, and hybrid work. Policies vary; check the current employee handbook or ask HR."},
+ {keys:['contact','help','support','hr','reach'],text:"Sample support contacts:\nHR: hr@company.com\nIT Support: it@company.com\nManager: your_manager@company.com\nPlease replace these placeholders with verified contacts."},
+ {keys:['progress','status','completed','pending'],text:()=>{let n=done.filter(Boolean).length;return `Your onboarding progress is ${Math.round(n/tasks.length*100)}% (${n}/${tasks.length} tasks).\n${tasks.map((t,i)=>(done[i]?'✓ ':'○ ')+t).join('\n')}\nYou can update tasks in the checklist.`}},
+ {keys:['thank','thanks','appreciate'],text:"You're welcome! Feel free to ask if you have other questions. Welcome aboard!"}
+];
+function reply(q){const s=q.toLowerCase();const found=answers.find(a=>a.keys.some(k=>s.includes(k)));return found?(typeof found.text==='function'?found.text():found.text):"I'm not sure about that. Please contact your HR team for assistance, or try asking about documents, training, schedule, benefits, IT setup, policies, contacts, or progress."}
+function addMessage(text,who){const box=document.getElementById('chatbox'),div=document.createElement('div');div.className='msg '+who;div.textContent=text;box.append(div);box.scrollTop=box.scrollHeight}
+function send(q){if(!q.trim())return;addMessage(q,'user');addMessage(reply(q),'bot')}
+document.getElementById('chatform').addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('message');send(input.value);input.value='';input.focus()});
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.q)));
+</script>
+</body>
+</html>
